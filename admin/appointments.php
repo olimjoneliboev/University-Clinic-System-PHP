@@ -7,6 +7,15 @@ require_once "../config/db.php";
 
 require_role("admin");
 
+// Reject POST requests that do not contain a valid security token.
+if (
+    $_SERVER["REQUEST_METHOD"] === "POST" &&
+    !verify_csrf_token($_POST["csrf_token"] ?? null)
+) {
+    http_response_code(400);
+    exit("Invalid or expired form submission. Please go back and try again.");
+}
+
 $errors = [];
 $success = "";
 
@@ -99,17 +108,14 @@ $appointments = $stmt->fetchAll();
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Appointment Management";
+$base_path = "../";
+$active_nav = "appointments";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Manage Appointments</title>
-</head>
-
-<body>
-
-    <h1>Appointment Management</h1>
+<h1>Appointment Management</h1>
 
     <p>Welcome,
         <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
@@ -149,8 +155,8 @@ $appointments = $stmt->fetchAll();
     </p>
 
     <?php if (count($appointments) > 0): ?>
-
-        <table border="1" cellpadding="10" cellspacing="0">
+        <div class="table-wrapper">
+            <table border="1" cellpadding="10" cellspacing="0">
 
             <tr>
                 <th>Appointment ID</th>
@@ -212,7 +218,7 @@ $appointments = $stmt->fetchAll();
                     </td>
 
                     <td>
-                        <?php echo htmlspecialchars(ucfirst($appointment["status"])); ?>
+                        <?php echo status_badge($appointment["status"]); ?>
                     </td>
 
                     <td>
@@ -227,6 +233,7 @@ $appointments = $stmt->fetchAll();
                         ): ?>
 
                             <form method="POST">
+            <?php echo csrf_field(); ?>
 
                                 <input type="hidden" name="appointment_id"
                                     value="<?php echo htmlspecialchars($appointment["appointment_id"]); ?>">
@@ -250,6 +257,7 @@ $appointments = $stmt->fetchAll();
             <?php endforeach; ?>
 
         </table>
+        </div>
 
     <?php else: ?>
 
@@ -265,6 +273,4 @@ $appointments = $stmt->fetchAll();
 
     <a href="../logout.php">Logout</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

@@ -28,17 +28,18 @@ $supplies = $stmt->fetchAll();
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Medical Supplies";
+$base_path = "../";
+$active_nav = "supplies";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Medical Supplies</title>
-</head>
+<h1>Medical Supplies Management</h1>
 
-<body>
-
-    <h1>Medical Supplies Management</h1>
+    <?php if (isset($_GET["added"]) && $_GET["added"] === "1"): ?>
+        <div class="alert alert-success">Medical supply added successfully.</div>
+    <?php endif; ?>
 
     <p>
         Welcome, <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
@@ -66,8 +67,8 @@ $supplies = $stmt->fetchAll();
     <hr>
 
     <?php if (count($supplies) > 0): ?>
-
-        <table border="1" cellpadding="10" cellspacing="0">
+        <div class="table-wrapper">
+            <table border="1" cellpadding="10" cellspacing="0">
 
             <tr>
                 <th>Supply ID</th>
@@ -114,15 +115,11 @@ $supplies = $stmt->fetchAll();
                             $supply["quantity_on_hand"] <= $supply["minimum_quantity"]
                         ): ?>
 
-                            <strong style="color: red;">
-                                Low Stock
-                            </strong>
+                            <?php echo status_badge("low stock"); ?>
 
                         <?php else: ?>
 
-                            <strong style="color: green;">
-                                In Stock
-                            </strong>
+                            <?php echo status_badge("in stock"); ?>
 
                         <?php endif; ?>
 
@@ -137,6 +134,7 @@ $supplies = $stmt->fetchAll();
             <?php endforeach; ?>
 
         </table>
+        </div>
 
     <?php else: ?>
 
@@ -152,6 +150,4 @@ $supplies = $stmt->fetchAll();
 
     <a href="../logout.php">Logout</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

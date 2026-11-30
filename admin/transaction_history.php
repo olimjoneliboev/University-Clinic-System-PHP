@@ -39,17 +39,14 @@ $transactions = $stmt->fetchAll();
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Inventory Transaction History";
+$base_path = "../";
+$active_nav = "history";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Inventory Transaction History</title>
-</head>
-
-<body>
-
-    <h1>Inventory Transaction History</h1>
+<h1>Inventory Transaction History</h1>
 
     <p>
         Welcome, <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
@@ -65,8 +62,8 @@ $transactions = $stmt->fetchAll();
     </p>
 
     <?php if (count($transactions) > 0): ?>
-
-        <table border="1" cellpadding="10" cellspacing="0">
+        <div class="table-wrapper">
+            <table border="1" cellpadding="10" cellspacing="0">
 
             <tr>
                 <th>Transaction ID</th>
@@ -133,6 +130,7 @@ $transactions = $stmt->fetchAll();
             <?php endforeach; ?>
 
         </table>
+        </div>
 
     <?php else: ?>
 
@@ -156,6 +154,4 @@ $transactions = $stmt->fetchAll();
 
     <a href="../logout.php">Logout</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

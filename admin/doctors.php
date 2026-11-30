@@ -42,17 +42,14 @@ try {
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Doctor Management";
+$base_path = "../";
+$active_nav = "doctors";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Manage Doctors</title>
-</head>
-
-<body>
-
-    <h1>Doctor Management</h1>
+<h1>Doctor Management</h1>
 
     <p>Manage university clinic doctors.</p>
 
@@ -73,8 +70,8 @@ try {
         <p>No doctors have been registered yet.</p>
 
     <?php else: ?>
-
-        <table border="1" cellpadding="10">
+        <div class="table-wrapper">
+            <table border="1" cellpadding="10">
 
             <tr>
                 <th>Doctor ID</th>
@@ -110,7 +107,7 @@ try {
                     </td>
 
                     <td>
-                        <?php echo htmlspecialchars($doctor["status"]); ?>
+                        <?php echo status_badge($doctor["status"]); ?>
                     </td>
 
                 </tr>
@@ -118,9 +115,8 @@ try {
             <?php endforeach; ?>
 
         </table>
+        </div>
 
     <?php endif; ?>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

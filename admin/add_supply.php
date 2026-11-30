@@ -7,6 +7,15 @@ require_once "../config/db.php";
 
 require_role("admin");
 
+// Reject POST requests that do not contain a valid security token.
+if (
+    $_SERVER["REQUEST_METHOD"] === "POST" &&
+    !verify_csrf_token($_POST["csrf_token"] ?? null)
+) {
+    http_response_code(400);
+    exit("Invalid or expired form submission. Please go back and try again.");
+}
+
 $errors = [];
 
 $supply_name = "";
@@ -118,17 +127,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Add Medical Supply";
+$base_path = "../";
+$active_nav = "supplies";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Add Medical Supply</title>
-</head>
-
-<body>
-
-    <h1>Add New Medical Supply</h1>
+<h1>Add New Medical Supply</h1>
 
     <p>
         Welcome,
@@ -150,6 +156,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php endif; ?>
 
     <form method="POST">
+            <?php echo csrf_field(); ?>
 
         <label>Supply Name:</label>
         <br>
@@ -201,6 +208,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <a href="dashboard.php">Back to Dashboard</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

@@ -7,7 +7,7 @@ require_once "../config/db.php";
 
 require_role("doctor");
 
-// Get doctor's information
+// Load the active doctor's profile.
 $sql = "
     SELECT
         doctors.doctor_id,
@@ -16,12 +16,15 @@ $sql = "
     FROM doctors
     INNER JOIN departments
         ON doctors.department_id = departments.department_id
+    INNER JOIN users
+        ON doctors.user_id = users.user_id
     WHERE doctors.user_id = :user_id
-    AND doctors.status = 'active'
+        AND doctors.status = 'active'
+        AND users.status = 'active'
+        AND users.role = 'doctor'
 ";
 
 $stmt = $pdo->prepare($sql);
-
 $stmt->execute([
     ":user_id" => $_SESSION["user_id"]
 ]);
@@ -29,63 +32,103 @@ $stmt->execute([
 $doctor = $stmt->fetch();
 
 if (!$doctor) {
-    die("Doctor account not found or inactive.");
+    http_response_code(403);
+    die("Doctor account not found or inactive. Please contact the administrator.");
 }
+
+// Get appointment counts for the dashboard.
+$count_sql = "
+    SELECT
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,
+        SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_count,
+        SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count
+    FROM appointments
+    WHERE doctor_id = :doctor_id
+";
+
+$count_stmt = $pdo->prepare($count_sql);
+$count_stmt->execute([
+    ":doctor_id" => $doctor["doctor_id"]
+]);
+
+$appointment_counts = $count_stmt->fetch();
+
+$page_title = "Doctor Dashboard";
+$base_path = "../";
+$active_nav = "dashboard";
+
+require_once "../includes/header.php";
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<div class="page-header">
+    <div>
+        <h1>Doctor Dashboard</h1>
+        <p class="page-description">
+            Welcome back, <?php echo e($_SESSION["full_name"]); ?>. Here is your clinic overview.
+        </p>
+    </div>
+    <a href="appointments.php" class="btn btn-primary">View Appointments</a>
+</div>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Doctor Dashboard</title>
-</head>
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <h3>Total Appointments</h3>
+        <div class="stat-number"><?php echo (int) $appointment_counts["total_count"]; ?></div>
+        <p class="stat-description">All appointments assigned to you</p>
+    </div>
 
-<body>
+    <div class="stat-card">
+        <h3>Pending</h3>
+        <div class="stat-number"><?php echo (int) $appointment_counts["pending_count"]; ?></div>
+        <p class="stat-description">Waiting for your decision</p>
+    </div>
 
-    <h1>University Clinic System</h1>
+    <div class="stat-card">
+        <h3>Confirmed</h3>
+        <div class="stat-number"><?php echo (int) $appointment_counts["confirmed_count"]; ?></div>
+        <p class="stat-description">Scheduled appointments</p>
+    </div>
 
-    <h2>
-        Welcome,
-        <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
-    </h2>
+    <div class="stat-card">
+        <h3>Completed</h3>
+        <div class="stat-number"><?php echo (int) $appointment_counts["completed_count"]; ?></div>
+        <p class="stat-description">Appointments already completed</p>
+    </div>
+</div>
 
-    <p>Welcome to your doctor dashboard.</p>
+<div class="content-card">
+    <div class="page-header">
+        <div>
+            <h2>Professional Information</h2>
+            <p class="page-description">Your registered clinic information.</p>
+        </div>
+        <?php echo status_badge("active"); ?>
+    </div>
 
-    <hr>
+    <div class="dashboard-grid">
+        <div>
+            <p class="text-muted">Doctor ID</p>
+            <strong><?php echo e($doctor["doctor_id"]); ?></strong>
+        </div>
+        <div>
+            <p class="text-muted">Department</p>
+            <strong><?php echo e($doctor["department_name"]); ?></strong>
+        </div>
+        <div>
+            <p class="text-muted">Specialty</p>
+            <strong><?php echo e($doctor["specialty"]); ?></strong>
+        </div>
+    </div>
+</div>
 
-    <h3>Doctor Information</h3>
+<div class="content-card">
+    <h2>Quick Actions</h2>
+    <p class="page-description">Manage your appointments from one place.</p>
+    <div class="form-actions">
+        <a href="appointments.php" class="btn btn-primary">Manage Appointments</a>
+    </div>
+</div>
 
-    <p>
-        <strong>Doctor ID:</strong>
-        <?php echo htmlspecialchars($doctor["doctor_id"]); ?>
-    </p>
-
-    <p>
-        <strong>Department:</strong>
-        <?php echo htmlspecialchars($doctor["department_name"]); ?>
-    </p>
-
-    <p>
-        <strong>Specialty:</strong>
-        <?php echo htmlspecialchars($doctor["specialty"]); ?>
-    </p>
-
-    <hr>
-
-    <h3>Doctor Menu</h3>
-
-    <ul>
-        <li>
-            <a href="appointments.php">My Appointments</a>
-        </li>
-    </ul>
-
-    <hr>
-
-    <a href="../logout.php">Logout</a>
-
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

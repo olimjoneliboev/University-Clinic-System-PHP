@@ -7,6 +7,15 @@ require_once "../config/db.php";
 
 require_role("admin");
 
+// Reject POST requests that do not contain a valid security token.
+if (
+    $_SERVER["REQUEST_METHOD"] === "POST" &&
+    !verify_csrf_token($_POST["csrf_token"] ?? null)
+) {
+    http_response_code(400);
+    exit("Invalid or expired form submission. Please go back and try again.");
+}
+
 $errors = [];
 
 $doctor_id = "";
@@ -215,17 +224,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Add Doctor Schedule";
+$base_path = "../";
+$active_nav = "schedules";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Add Doctor Schedule</title>
-</head>
-
-<body>
-
-    <h1>Add Doctor Schedule</h1>
+<h1>Add Doctor Schedule</h1>
 
     <p>Create an availability period for a doctor.</p>
 
@@ -258,6 +264,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php else: ?>
 
         <form method="POST" action="">
+            <?php echo csrf_field(); ?>
 
             <label>Select Doctor:</label><br>
 
@@ -322,6 +329,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <a href="dashboard.php">Back to Dashboard</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

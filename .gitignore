@@ -11,4 +11,5 @@ uploads/*
 .DS_Store
 
 # Editor settings
-.vscode/
+.vscode//config/db.php
+/config/db.php

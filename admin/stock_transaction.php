@@ -7,8 +7,19 @@ require_once "../config/db.php";
 
 require_role("admin");
 
+// Reject POST requests that do not contain a valid security token.
+if (
+    $_SERVER["REQUEST_METHOD"] === "POST" &&
+    !verify_csrf_token($_POST["csrf_token"] ?? null)
+) {
+    http_response_code(400);
+    exit("Invalid or expired form submission. Please go back and try again.");
+}
+
 $errors = [];
-$success = "";
+$success = isset($_GET["success"]) && $_GET["success"] === "1"
+    ? "Stock transaction completed successfully."
+    : "";
 
 $supply_id = "";
 $transaction_type = "";
@@ -144,21 +155,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Save both database changes
             $pdo->commit();
 
-            $success = "Stock transaction completed successfully.";
-
-            // Clear form values
-            $supply_id = "";
-            $transaction_type = "";
-            $quantity = "";
-            $note = "";
-
-        } catch (Exception $e) {
-
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-
-            $errors[] = $e->getMessage();
+            // Redirect after success so refreshing the page cannot repeat the transaction.
+            header("Location: stock_transaction.php?success=1");
+            exit();
 
         } catch (PDOException $e) {
 
@@ -167,6 +166,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             $errors[] = "Database error. The transaction could not be completed.";
+
+        } catch (Exception $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $errors[] = $e->getMessage();
 
         }
     }
@@ -186,17 +193,14 @@ $supplies = $stmt->fetchAll();
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Stock Management";
+$base_path = "../";
+$active_nav = "supplies";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Stock Management</title>
-</head>
-
-<body>
-
-    <h1>Stock IN / OUT Management</h1>
+<h1>Stock IN / OUT Management</h1>
 
     <p>
         Welcome, <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
@@ -231,6 +235,7 @@ $supplies = $stmt->fetchAll();
     <?php if (count($supplies) > 0): ?>
 
         <form method="POST">
+            <?php echo csrf_field(); ?>
 
             <label>Select Supply:</label>
             <br>
@@ -333,6 +338,4 @@ $supplies = $stmt->fetchAll();
 
     <a href="../logout.php">Logout</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>

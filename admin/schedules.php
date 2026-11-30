@@ -51,17 +51,14 @@ try {
 
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<?php
+$page_title = "Doctor Schedules";
+$base_path = "../";
+$active_nav = "schedules";
+require_once "../includes/header.php";
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Manage Doctor Schedules</title>
-</head>
-
-<body>
-
-    <h1>Doctor Schedule Management</h1>
+<h1>Doctor Schedule Management</h1>
 
     <p>Manage doctor availability periods.</p>
 
@@ -85,8 +82,8 @@ try {
         <p>No doctor schedules have been created yet.</p>
 
     <?php else: ?>
-
-        <table border="1" cellpadding="10">
+        <div class="table-wrapper">
+            <table border="1" cellpadding="10">
 
             <tr>
                 <th>Schedule ID</th>
@@ -127,7 +124,7 @@ try {
                     </td>
 
                     <td>
-                        <?php echo htmlspecialchars($schedule["status"]); ?>
+                        <?php echo status_badge($schedule["status"]); ?>
                     </td>
 
                 </tr>
@@ -135,6 +132,7 @@ try {
             <?php endforeach; ?>
 
         </table>
+        </div>
 
     <?php endif; ?>
 
@@ -144,6 +142,4 @@ try {
 
     <a href="../logout.php">Logout</a>
 
-</body>
-
-</html>
+<?php require_once "../includes/footer.php"; ?>
