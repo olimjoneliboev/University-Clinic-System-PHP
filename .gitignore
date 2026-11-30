@@ -1,0 +1,14 @@
+# Environment configuration
+.env
+
+# Uploaded files
+uploads/*
+
+# Keep the uploads directory
+!uploads/.gitkeep
+
+# Operating system files
+.DS_Store
+
+# Editor settings
+.vscode/
