@@ -152,11 +152,11 @@ The script is intended for local development and demonstration databases. It res
 
 #### Test login credentials
 
-| Role | Email | Password |
-|---|---|---|
-| Administrator | `test.admin@deu.ac.kr` | `TestAdmin#2026!` |
-| Student | `test.student@deu.ac.kr` | `TestStudent#2026!` |
-| Doctor | `test.doctor@deu.ac.kr` | `TestDoctor#2026!` |
+| Role          | Email                    | Password            |
+| ------------- | ------------------------ | ------------------- |
+| Administrator | `test.admin@deu.ac.kr`   | `TestAdmin#2026!`   |
+| Student       | `test.student@deu.ac.kr` | `TestStudent#2026!` |
+| Doctor        | `test.doctor@deu.ac.kr`  | `TestDoctor#2026!`  |
 
 These accounts are for local testing only. The student registration page can also create additional student accounts using a valid `@deu.ac.kr` email address. Doctor accounts are created by an administrator; admin and doctor accounts cannot be created through public student registration.
 
@@ -212,10 +212,7 @@ project-folder/
 ├── doctor/
 ├── assets/
 ├── config/
-│   └── db.php               
 ├── database/
-│   ├── hospital_system.sql
-│   └── seed_test_accounts.php
 ├── includes/
 ├── uploads/
 ├── index.php
